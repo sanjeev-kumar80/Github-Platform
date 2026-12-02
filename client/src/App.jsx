@@ -1,5 +1,7 @@
 import { ArrowDown, ArrowRight, ArrowUpRight, Check, Code2, GitBranch, GitPullRequest, Menu, ShieldCheck, Sparkles, Star, Users, X } from 'lucide-react'
 import { useState } from 'react'
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
+import { ForgotPasswordPage, LoginPage, ProtectedPage, RegisterPage, ResetPasswordPage, VerifyEmailPage } from './AuthPages.jsx'
 import './App.css'
 
 const features = [
@@ -12,7 +14,7 @@ function Mark({ small = false }) {
   return <span className={`brand-mark${small ? ' brand-mark-small' : ''}`} aria-hidden="true"><Code2 size={small ? 17 : 20} strokeWidth={2.5} /></span>
 }
 
-function App() {
+function Home() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
@@ -27,8 +29,8 @@ function App() {
           <a href="#features" onClick={() => setMenuOpen(false)}>Features</a>
           <a href="#community" onClick={() => setMenuOpen(false)}>Community</a>
           <div className="nav-actions">
-            <button className="button button-quiet" type="button">Sign in</button>
-            <button className="button button-light" type="button">Sign up <ArrowRight size={15} /></button>
+            <Link className="button button-quiet" to="/login">Sign in</Link>
+            <Link className="button button-light" to="/register">Sign up <ArrowRight size={15} /></Link>
           </div>
         </nav>
       </header>
@@ -40,7 +42,7 @@ function App() {
             <h1>Your next great<br /><span>idea starts here.</span></h1>
             <p className="hero-description">A home for the people and projects shaping what comes next. Plan, build, and share your work with a community that gets it.</p>
             <div className="hero-actions">
-              <button className="button button-primary" type="button">Start building <ArrowRight size={16} /></button>
+              <Link className="button button-primary" to="/register">Start building <ArrowRight size={16} /></Link>
               <a className="text-link" href="#features">Explore the platform <ArrowDown size={15} /></a>
             </div>
             <div className="hero-note"><span className="avatar-stack"><i>A</i><i>M</i><i>J</i></span><span>Made for makers, by makers</span></div>
@@ -67,12 +69,25 @@ function App() {
           <div className="feature-grid">{features.map(({ icon: Icon, title, text }, index) => <article className="feature-card" key={title}><div className={`feature-icon feature-icon-${index}`}><Icon size={21} /></div><span className="feature-number">0{index + 1}</span><h3>{title}</h3><p>{text}</p><a href="#home" aria-label={`Learn about ${title}`}><ArrowUpRight size={17} /></a></article>)}</div>
         </section>
 
-        <section className="closing-cta"><div className="closing-orb" /><div className="closing-content"><span className="eyebrow">Your next chapter starts with a first step</span><h2>Got something<br />in mind?</h2><p>Bring the idea. We’ll bring the space to build it.</p><button className="button button-primary" type="button">Join the community <ArrowRight size={16} /></button></div><div className="closing-stamp"><Mark small /><span>MAKE<br />GOOD<br />THINGS</span></div></section>
+        <section className="closing-cta"><div className="closing-orb" /><div className="closing-content"><span className="eyebrow">Your next chapter starts with a first step</span><h2>Got something<br />in mind?</h2><p>Bring the idea. We’ll bring the space to build it.</p><Link className="button button-primary" to="/register">Join the community <ArrowRight size={16} /></Link></div><div className="closing-stamp"><Mark small /><span>MAKE<br />GOOD<br />THINGS</span></div></section>
       </main>
 
-      <footer className="footer"><a className="brand footer-brand" href="#home"><Mark small /><span>devspace</span></a><p>A good place to make good things.</p><div className="footer-links"><a href="#platform">Platform</a><a href="#features">Features</a><a href="#community">Community</a><button type="button">Sign in</button></div><span className="copyright">© 2026 Devspace</span></footer>
+      <footer className="footer"><a className="brand footer-brand" href="#home"><Mark small /><span>devspace</span></a><p>A good place to make good things.</p><div className="footer-links"><a href="#platform">Platform</a><a href="#features">Features</a><a href="#community">Community</a><Link to="/login">Sign in</Link></div><span className="copyright">© 2026 Devspace</span></footer>
     </div>
   )
+}
+
+function App() {
+  return <BrowserRouter><Routes>
+    <Route path="/" element={<Home />} />
+    <Route path="/login" element={<LoginPage />} />
+    <Route path="/register" element={<RegisterPage />} />
+    <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+    <Route path="/reset-password" element={<ResetPasswordPage />} />
+    <Route path="/verify-email" element={<VerifyEmailPage />} />
+    <Route path="/dashboard" element={<ProtectedPage />} />
+    <Route path="*" element={<Navigate to="/" replace />} />
+  </Routes></BrowserRouter>
 }
 
 export default App
