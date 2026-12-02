@@ -10,6 +10,8 @@ const repositorySchema = new mongoose.Schema({
   watchers: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
   forksCount: { type: Number, default: 0 },
   forkedFrom: { type: mongoose.Schema.Types.ObjectId, ref: "Repository", default: null },
+  collaborators: [{ user: { type: mongoose.Schema.Types.ObjectId, ref: "User" }, permission: { type: String, enum: ["read", "write", "admin"], default: "read" }, addedAt: { type: Date, default: Date.now } }],
+  organization: { type: mongoose.Schema.Types.ObjectId, ref: "Organization", default: null },
   defaultBranch: { type: String, default: "main" },
   initialized: { type: Boolean, default: true },
 }, { timestamps: true });

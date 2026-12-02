@@ -10,11 +10,12 @@ const wrapped = (handler) => (req, res, next) => Promise.resolve(handler(req, re
 
 async function loadRepository(req, res, write = false) {
   const repository = await Repository.findById(req.params.repositoryId);
-  if (!repository || (repository.visibility === "private" && String(repository.owner) !== String(req.user._id))) {
+  const collaborator = repository?.collaborators.find((member) => String(member.user) === String(req.user._id));
+  if (!repository || (repository.visibility === "private" && String(repository.owner) !== String(req.user._id) && !collaborator)) {
     res.status(404).json({ success: false, message: "Repository not found." });
     return null;
   }
-  if (write && String(repository.owner) !== String(req.user._id)) {
+  if (write && String(repository.owner) !== String(req.user._id) && !["write", "admin"].includes(collaborator?.permission)) {
     res.status(403).json({ success: false, message: "Only the repository owner can change Git history." });
     return null;
   }

@@ -4,6 +4,7 @@ import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
 import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage, VerifyEmailPage } from './AuthPages.jsx'
 import DashboardRoute from './Dashboard.jsx'
 import { CommitHistoryPage, NewRepositoryPage, RepositoryCodePage, RepositoryListPage, RepositorySettingsPage } from './RepositoryPages.jsx'
+import { AdminPage, IssuesPage, NotificationsPage, OrganizationsPage, ProfilePage, PullRequestsPage, SearchPage, SettingsPage } from './PlatformPages.jsx'
 import api from './api.js'
 import './App.css'
 
@@ -94,6 +95,14 @@ function App() {
     <Route path="/repositories/:repositoryId" element={<RequireSession><RepositoryCodePage /></RequireSession>} />
     <Route path="/repositories/:repositoryId/commits" element={<RequireSession><CommitHistoryPage /></RequireSession>} />
     <Route path="/repositories/:repositoryId/settings" element={<RequireSession><RepositorySettingsPage /></RequireSession>} />
+    <Route path="/issues" element={<RequireSession><IssuesPage /></RequireSession>} />
+    <Route path="/pull-requests" element={<RequireSession><PullRequestsPage /></RequireSession>} />
+    <Route path="/organizations" element={<RequireSession><OrganizationsPage /></RequireSession>} />
+    <Route path="/notifications" element={<RequireSession><NotificationsPage /></RequireSession>} />
+    <Route path="/profile" element={<RequireSession><ProfilePage /></RequireSession>} />
+    <Route path="/search" element={<RequireSession><SearchPage /></RequireSession>} />
+    <Route path="/settings/security" element={<RequireSession><SettingsPage /></RequireSession>} />
+    <Route path="/admin" element={<RequireSession><AdminPage /></RequireSession>} />
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes></BrowserRouter>
 }
