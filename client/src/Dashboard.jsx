@@ -40,13 +40,21 @@ function DashboardHome() {
       <nav className="dashboard-nav" aria-label="Workspace navigation">
         <Link className="nav-current" to="/dashboard"><LayoutDashboard size={17} /> Overview</Link>
         <Link to="/repositories"><BookOpen size={17} /> Repositories <span>{data.stats.repositories}</span></Link>
+        <Link to="/issues"><Activity size={17} /> Issues</Link>
+        <Link to="/pull-requests"><GitBranch size={17} /> Pull requests</Link>
+        <Link to="/organizations"><GitFork size={17} /> Organizations</Link>
+        <Link to="/notifications"><Bell size={17} /> Notifications</Link>
+        <Link to="/profile"><Code2 size={17} /> Developer profile</Link>
+        <Link to="/search"><Search size={17} /> Global search</Link>
+        <Link to="/settings/security"><ShieldCheck size={17} /> Settings & security</Link>
+        <Link to="/admin"><LayoutDashboard size={17} /> Admin dashboard</Link>
         <a href="#activity"><Activity size={17} /> Activity</a>
       </nav>
       <div className="sidebar-bottom"><div className="sidebar-help"><ShieldCheck size={17} /><span><b>Your work, protected</b><small>Private repos stay yours.</small></span></div><button className="sidebar-signout" type="button" onClick={logout}><LogOut size={16} /> Sign out</button></div>
     </aside>
 
     <main className="dashboard-main">
-      <header className="dashboard-topbar"><button className="dashboard-menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation"><span /><span /><span /></button><div className="dashboard-breadcrumb">Workspace <span>/</span> Overview</div><div className="dashboard-top-actions"><Link to="/repositories" className="top-search"><Search size={15} /><span>Find a repository</span><kbd>/</kbd></Link><button className="icon-button" aria-label="Notifications"><Bell size={17} /></button><div className="user-avatar">{user?.name?.slice(0, 1).toUpperCase() || 'D'}</div></div></header>
+      <header className="dashboard-topbar"><button className="dashboard-menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation"><span /><span /><span /></button><div className="dashboard-breadcrumb">Workspace <span>/</span> Overview</div><div className="dashboard-top-actions"><Link to="/search" className="top-search"><Search size={15} /><span>Find across DevSpace</span><kbd>/</kbd></Link><Link className="icon-button" to="/notifications" aria-label="Notifications"><Bell size={17} /></Link><Link to="/profile" className="user-avatar" aria-label="Your profile">{user?.name?.slice(0, 1).toUpperCase() || 'D'}</Link></div></header>
       <div className="dashboard-content">
         <section className="dashboard-welcome"><div><span className="dashboard-overline"><span /> YOUR DEVELOPER SPACE</span><h1>Good to see you, {user?.name?.split(' ')[0] || 'developer'}.</h1><p>Here’s what’s happening across your projects.</p></div><Link className="dashboard-primary-button" to="/repositories/new"><Plus size={17} /> New repository</Link></section>
         {error && <div className="dashboard-alert" role="alert">{error}. Start the server and refresh to load your workspace data.</div>}

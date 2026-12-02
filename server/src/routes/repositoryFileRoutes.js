@@ -10,7 +10,8 @@ const MAX_FILE_BYTES = 1024 * 1024;
 
 async function getRepository(req, res) {
   const repository = await Repository.findById(req.params.repositoryId);
-  if (!repository || (repository.visibility === "private" && String(repository.owner) !== String(req.user._id))) {
+  const collaborator = repository?.collaborators.find((member) => String(member.user) === String(req.user._id));
+  if (!repository || (repository.visibility === "private" && String(repository.owner) !== String(req.user._id) && !collaborator)) {
     res.status(404).json({ success: false, message: "Repository not found." });
     return null;
   }
@@ -78,7 +79,8 @@ router.put("/content", async (req, res, next) => {
   try {
     const repository = await getRepository(req, res);
     if (!repository) return;
-    if (String(repository.owner) !== String(req.user._id)) return res.status(403).json({ success: false, message: "Only the repository owner can edit files." });
+    const collaborator = repository.collaborators.find((member) => String(member.user) === String(req.user._id));
+    if (String(repository.owner) !== String(req.user._id) && !["write", "admin"].includes(collaborator?.permission)) return res.status(403).json({ success: false, message: "You do not have write access to this repository." });
     if (repository.archived) return res.status(409).json({ success: false, message: "Unarchive this repository before editing files." });
     if (typeof req.body.content !== "string") return res.status(400).json({ success: false, message: "File content must be text." });
     let fileContent;
@@ -110,7 +112,8 @@ router.delete("/content", async (req, res, next) => {
   try {
     const repository = await getRepository(req, res);
     if (!repository) return;
-    if (String(repository.owner) !== String(req.user._id)) return res.status(403).json({ success: false, message: "Only the repository owner can delete files." });
+    const collaborator = repository.collaborators.find((member) => String(member.user) === String(req.user._id));
+    if (String(repository.owner) !== String(req.user._id) && !["write", "admin"].includes(collaborator?.permission)) return res.status(403).json({ success: false, message: "You do not have write access to this repository." });
     if (repository.archived) return res.status(409).json({ success: false, message: "Unarchive this repository before editing files." });
     const root = repositoryPath(repository.id);
     const file = validatePath(root, req.query.path);

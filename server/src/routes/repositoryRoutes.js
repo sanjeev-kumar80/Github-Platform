@@ -14,6 +14,9 @@ const router = express.Router();
 router.use(requireAuth);
 router.use("/:repositoryId/files", fileRoutes);
 router.use("/:repositoryId/git", gitRoutes);
+router.use(require("./issueRoutes"));
+router.use(require("./pullRequestRoutes"));
+router.use(require("./discussionRoutes"));
 const wrapped = (handler) => (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
 const isOwner = (repository, userId) => String(repository.owner?._id || repository.owner) === String(userId);
 const validRepositoryName = (name) => typeof name === "string" && /^[A-Za-z0-9_.-]{1,100}$/.test(name) && !/^\.+$/.test(name);
@@ -22,7 +25,8 @@ const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 async function accessibleRepository(id, userId) {
   if (!mongoose.isValidObjectId(id)) return null;
   const repository = await Repository.findById(id).populate("owner", "name email");
-  if (!repository || (repository.visibility === "private" && !isOwner(repository, userId))) return null;
+  const collaborator = repository?.collaborators.find((member) => String(member.user) === String(userId));
+  if (!repository || (repository.visibility === "private" && !isOwner(repository, userId) && !collaborator)) return null;
   return repository;
 }
 
@@ -49,7 +53,7 @@ function presentRepository(repository, userId) {
 
 router.get("/", wrapped(async (req, res) => {
   const query = String(req.query.search || "").trim().slice(0, 80);
-  const filter = { $or: [{ owner: req.user._id }, { visibility: "public" }] };
+  const filter = { $or: [{ owner: req.user._id }, { visibility: "public" }, { "collaborators.user": req.user._id }] };
   if (query) filter.name = new RegExp(escapeRegex(query), "i");
   const repositories = await Repository.find(filter).populate("owner", "name").sort({ updatedAt: -1 }).limit(50);
   res.json({ success: true, repositories: repositories.map((repository) => presentRepository(repository, req.user._id)) });
