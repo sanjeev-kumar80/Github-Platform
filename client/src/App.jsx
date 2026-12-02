@@ -1,7 +1,10 @@
 import { ArrowDown, ArrowRight, ArrowUpRight, Check, Code2, GitBranch, GitPullRequest, Menu, ShieldCheck, Sparkles, Star, Users, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
-import { ForgotPasswordPage, LoginPage, ProtectedPage, RegisterPage, ResetPasswordPage, VerifyEmailPage } from './AuthPages.jsx'
+import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage, VerifyEmailPage } from './AuthPages.jsx'
+import DashboardRoute from './Dashboard.jsx'
+import { CommitHistoryPage, NewRepositoryPage, RepositoryCodePage, RepositoryListPage, RepositorySettingsPage } from './RepositoryPages.jsx'
+import api from './api.js'
 import './App.css'
 
 const features = [
@@ -85,9 +88,22 @@ function App() {
     <Route path="/forgot-password" element={<ForgotPasswordPage />} />
     <Route path="/reset-password" element={<ResetPasswordPage />} />
     <Route path="/verify-email" element={<VerifyEmailPage />} />
-    <Route path="/dashboard" element={<ProtectedPage />} />
+    <Route path="/dashboard" element={<DashboardRoute />} />
+    <Route path="/repositories" element={<RequireSession><RepositoryListPage /></RequireSession>} />
+    <Route path="/repositories/new" element={<RequireSession><NewRepositoryPage /></RequireSession>} />
+    <Route path="/repositories/:repositoryId" element={<RequireSession><RepositoryCodePage /></RequireSession>} />
+    <Route path="/repositories/:repositoryId/commits" element={<RequireSession><CommitHistoryPage /></RequireSession>} />
+    <Route path="/repositories/:repositoryId/settings" element={<RequireSession><RepositorySettingsPage /></RequireSession>} />
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes></BrowserRouter>
+}
+
+function RequireSession({ children }) {
+  const [state, setState] = useState('checking')
+  useEffect(() => { api.get('/auth/me').then(() => setState('signed-in')).catch(() => setState('signed-out')) }, [])
+  if (state === 'checking') return <div className="dashboard-loading"><span className="loading-orb" /> Loading your workspace…</div>
+  if (state === 'signed-out') return <Navigate to="/login" replace state={{ protected: true, from: window.location.pathname }} />
+  return children
 }
 
 export default App
