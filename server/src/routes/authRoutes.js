@@ -92,7 +92,8 @@ router.post("/login", rateLimit(10), asyncRoute(async (req, res) => {
   if (!user.isEmailVerified) return res.status(403).json({ success: false, code: "EMAIL_NOT_VERIFIED", message: "Verify your email before signing in.", email: user.email });
   if (!process.env.AUTH_JWT_SECRET) return res.status(503).json({ success: false, message: "Authentication is not configured on the server." });
 
-  const token = jwt.sign({ sub: user.id }, process.env.AUTH_JWT_SECRET, { expiresIn: "7d" });
+  if (user.isSuspended) return res.status(403).json({ success: false, message: "This account is suspended." });
+  const token = jwt.sign({ sub: user.id, version: user.sessionVersion || 0 }, process.env.AUTH_JWT_SECRET, { expiresIn: "7d" });
   res.cookie("devspace_session", token, cookieOptions());
   res.json({ success: true, user: publicUser(user) });
 }));
@@ -160,6 +161,7 @@ router.post("/reset-password", rateLimit(8), asyncRoute(async (req, res) => {
   const user = await User.findOne({ passwordResetHash: hashToken(token), passwordResetExpires: { $gt: new Date() } }).select("+passwordHash +passwordResetHash +passwordResetExpires");
   if (!user) return res.status(400).json({ success: false, message: "This reset link is invalid or has expired." });
   user.passwordHash = await bcrypt.hash(password, 12);
+  user.sessionVersion = (user.sessionVersion || 0) + 1;
   user.passwordResetHash = undefined;
   user.passwordResetExpires = undefined;
   await user.save();
